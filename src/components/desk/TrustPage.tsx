@@ -1,11 +1,37 @@
 import { ArrowUpRight } from "lucide-react";
-import { EU_COUNTRIES, SOURCES } from "@/lib/engine/rules";
+import { SOURCES } from "@/lib/engine/rules";
 import { RULE_REGISTER, RULESET_VERSION, HISTORICAL_REVIEW_DATE, sourceCategory } from "@/lib/engine/governance";
 import { DeskFooter, DeskHeader } from "./DeskHeader";
-import { useLang } from "./lang";
+import { fmtDate, orderedCountries, useLang } from "./lang";
+import { NATIONAL_READ_DATE, TRANSPOSITION_NOTICE, YOUR_EUROPE_GUARANTEES, nationalFor } from "@/lib/engine/national";
 export const TRUST_PAGES = ["coverage", "methodology", "privacy", "ownership", "guides"] as const;
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
+
+/** What the country's official page says (reading notes, see src/lib/engine/national.ts). */
+function NationalNotes({ code }: { code: string }) {
+  const { lang, t } = useLang();
+  const n = nationalFor(code);
+  if (!n) return null;
+  const facts: string[] = [];
+  if (n.years) facts.push(`${t("coverageYears")}: ${n.years > 3 ? `${t("coverageUpTo")} ` : ""}${n.years} ${t("coverageYearsUnit")}${n.yearsFrom ? ` (${t("coverageFrom")} ${fmtDate(lang, n.yearsFrom)})` : ""}.`);
+  else if (n.open) facts.push(t("coverageOpen"));
+  else facts.push(t("coverageNotRead"));
+  if (n.proof) facts.push(`${t("coverageProof")}: ${n.proof} ${t("coverageMonths")}${n.proofUsed ? ` (${t("coverageUsedGoods")}: ${n.proofUsed})` : ""}.`);
+  if (n.repair) facts.push(n.repair[lang]);
+  if (n.note && !(n.open && n.note.en.startsWith("No fixed"))) facts.push(n.note[lang]);
+  else if (n.note) facts[0] = n.note[lang];
+  if (n.notice) facts.push(t("coverageNotice"));
+  const links: [string, string][] = [
+    n.url && n.source ? [n.url, n.source] : [YOUR_EUROPE_GUARANTEES, "Your Europe"],
+    ...(n.repair?.url && n.repair.source ? [[n.repair.url, n.repair.source] as [string, string]] : []),
+    ...(n.notice ? [[TRANSPOSITION_NOTICE.url, TRANSPOSITION_NOTICE.reference] as [string, string]] : []),
+  ];
+  return <div className="text-sm leading-relaxed">
+    <ul className="list-disc space-y-1 pl-4">{facts.map(f => <li key={f}>{f}</li>)}</ul>
+    <p className="mt-2 text-xs text-muted-foreground">{t("coverageSource")}: {links.map(([url, name], i) => <span key={url}>{i > 0 && " · "}<a href={url} {...ext} className="prose-link">{name}</a></span>)}. {t("coverageRead")} <time dateTime={NATIONAL_READ_DATE}>{fmtDate(lang, NATIONAL_READ_DATE)}</time>.</p>
+  </div>;
+}
 
 export function TrustPage({ page }: {page: string}) {
   const { lang, t } = useLang();
@@ -17,10 +43,11 @@ export function TrustPage({ page }: {page: string}) {
 
     {page === "coverage" && <>
       <p className="mt-6 max-w-3xl border-l-2 border-signal pl-4 leading-relaxed">{t("coveragePending")}</p>
-      <div className="card-paper mt-8 divide-y overflow-hidden">{EU_COUNTRIES.map(([code,en,el]) => <div key={code} className="grid gap-1 px-5 py-3.5 sm:grid-cols-2 sm:gap-4">
-        <strong className="flex items-center gap-3 font-semibold"><span className="w-7 font-mono text-xs text-muted-foreground">{code}</span>{lang === "el" ? el : en}</strong>
-        <span className={`text-sm ${code === "GR" ? "text-warn" : "text-muted-foreground"}`}>{t(code === "GR" ? "coverageNational" : "coverageBaseline")}</span>
-      </div>)}</div>
+      <div className="card-paper mt-8 divide-y overflow-hidden">{orderedCountries().map(([code = "",en,el]) => <section key={code} id={code} className="grid scroll-mt-24 gap-3 px-5 py-5 md:grid-cols-[1fr_2fr] md:gap-6">
+        <div><h2 className="flex items-center gap-3 font-sans text-base font-semibold tracking-normal"><span className="w-7 font-mono text-xs text-muted-foreground">{code}</span>{lang === "el" ? el : en}</h2>
+        <p className={`mt-1 pl-10 text-xs ${code === "GR" ? "text-warn" : "text-muted-foreground"}`}>{t(code === "GR" ? "coverageNational" : "coverageBaseline")}</p></div>
+        <NationalNotes code={code} />
+      </section>)}</div>
       <p className="mt-6 max-w-3xl">{t("coverageUnsupported")}</p>
       <a href={SOURCES.eccNetwork.url} {...ext} className="prose-link mt-3 inline-flex items-center gap-1">{t("eccNetTitle")}<ArrowUpRight className="size-4" aria-hidden="true" /></a>
     </>}

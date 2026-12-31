@@ -45,6 +45,8 @@ export function seoPreflight(request: Request): Response | null {
   return null;
 }
 
+// The Greek pages live under /el; everything else is in the site's default language.
+const langOf = (path: string) => (path === "/el" || path.startsWith("/el/") ? "el" : SEO.lang);
 const humanize = (s: string) => decodeURIComponent(s).replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const cleanTitle = (t: string) => t.replace(new RegExp(`\\s*[|—–-]\\s*${SEO.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}.*$`, "i"), "").trim() || t.trim();
 const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
@@ -60,7 +62,7 @@ function graph(url: URL, title: string, description: string, existing: string) {
   });
   if (!/"WebSite"/.test(existing)) nodes.push({
     "@type": "WebSite", "@id": `${ORIGIN}/#website`, name: SEO.name, url: `${ORIGIN}/`, description: SEO.description,
-    inLanguage: SEO.lang, publisher: { "@id": `${ORIGIN}/#organization` },
+    inLanguage: ["en", "el"], publisher: { "@id": `${ORIGIN}/#organization` },
   });
   const segs = path.split("/").filter(Boolean);
   const crumbs = [{ name: "Home", item: `${ORIGIN}/` }, ...segs.map((s, i) => ({
@@ -70,7 +72,7 @@ function graph(url: URL, title: string, description: string, existing: string) {
   const hasCrumbs = segs.length > 0 && !/"BreadcrumbList"/.test(existing);
   if (!/"WebPage"|"CollectionPage"|"AboutPage"|"FAQPage"|"Article"/.test(existing)) nodes.push({
     "@type": "WebPage", "@id": `${pageUrl}#webpage`, url: pageUrl, name: cleanTitle(title), ...(description ? { description } : {}),
-    isPartOf: { "@id": `${ORIGIN}/#website` }, inLanguage: SEO.lang, ...(hasCrumbs ? { breadcrumb: { "@id": `${pageUrl}#breadcrumb` } } : {}),
+    isPartOf: { "@id": `${ORIGIN}/#website` }, inLanguage: langOf(path), ...(hasCrumbs ? { breadcrumb: { "@id": `${pageUrl}#breadcrumb` } } : {}),
   });
   if (hasCrumbs) nodes.push({
     "@type": "BreadcrumbList", "@id": `${pageUrl}#breadcrumb`,
