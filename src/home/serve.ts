@@ -4,6 +4,7 @@
 // of the site for both visitors and search engines.
 import raw from "./home.html?raw";
 import { SEO, seoPages } from "@/seo.config";
+import { NATIONAL, NATIONAL_READ_DATE, TRANSPOSITION_NOTICE, YOUR_EUROPE_GUARANTEES } from "@/lib/engine/national";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -42,13 +43,20 @@ function exploreBlock(): string {
 <nav class="sx-explore" aria-label="All ${esc(SEO.name)} pages"><div class="sx-in"><h2>Explore ${esc(SEO.name)}</h2><div class="sx-grid">${cols}</div></div></nav>`;
 }
 
+/** Fills the page's empty data block, so the country facts live only in src/lib/engine/national.ts. */
+function withNationalData(html: string): string {
+  const data = JSON.stringify({ read: NATIONAL_READ_DATE, notice: TRANSPOSITION_NOTICE, yourEurope: YOUR_EUROPE_GUARANTEES, countries: NATIONAL });
+  return html.replace(/(<script type="application\/json" id="national-data">)\{\}(<\/script>)/, (_m, open: string, close: string) => open + data.replace(/</g, "\\u003c") + close);
+}
+
 let page: string | undefined;
 
 export function homePage(): string {
   if (!page) {
     const block = exploreBlock();
     // Before the design's own footer if it has one, otherwise at the end of the body.
-    page = raw.includes("<footer") ? raw.replace(/<footer\b/, `${block}\n<footer`) : raw.replace("</body>", `${block}\n</body>`);
+    const html = withNationalData(raw);
+    page = html.includes("<footer") ? html.replace(/<footer\b/, () => `${block}\n<footer`) : html.replace("</body>", () => `${block}\n</body>`);
   }
   return page;
 }

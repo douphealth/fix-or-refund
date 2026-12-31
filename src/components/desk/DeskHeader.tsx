@@ -34,7 +34,7 @@ export function DeskHeader() {
   return <header className="desk-header">
     <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
       <a href={lang === "el" ? "/el" : "/"} className="group flex shrink-0 items-center gap-3">
-        <span className="brand-mark transition-transform group-hover:scale-105"><Scale className="size-5" aria-hidden="true" /></span>
+        <span className="brand-mark max-[359px]:hidden transition-transform group-hover:scale-105"><Scale className="size-5" aria-hidden="true" /></span>
         <span>
           <span className="flex items-center gap-2">
             <span className="font-display text-2xl leading-none whitespace-nowrap">{t("deskTitle")}</span>
@@ -45,9 +45,9 @@ export function DeskHeader() {
       </a>
       <nav aria-label={t("navLabel")} className="hidden items-center gap-6 whitespace-nowrap xl:flex">{links(PRIMARY)}</nav>
       <div className="flex shrink-0 items-center gap-2">
-        <Link to="/$locale" params={{ locale: other }} lang={other} aria-label={other === "el" ? "Ελληνικά" : "English"} className="pill-btn"><Globe className="size-3.5 text-signal" aria-hidden="true" /><span className="sm:hidden">{other.toUpperCase()}</span><span className="hidden sm:inline">{other === "el" ? "Ελληνικά" : "English"}</span></Link>
-        <button type="button" onClick={toggle} aria-label={t("themeToggle")} className="pill-btn !min-h-9 !w-9 justify-center !p-0">{light ? <Moon className="size-4" aria-hidden="true" /> : <Sun className="size-4 text-warn" aria-hidden="true" />}</button>
-        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="desk-menu" aria-label={t("menuToggle")} className="pill-btn !min-h-9 !w-9 justify-center !p-0">{open ? <X className="size-4" aria-hidden="true" /> : <Menu className="size-4" aria-hidden="true" />}</button>
+        <Link to="/$locale" params={{ locale: other }} lang={other} aria-label={other === "el" ? "EL: Ελληνικά" : "EN: English"} className="pill-btn"><Globe className="size-3.5 text-signal" aria-hidden="true" /><span className="sm:hidden">{other.toUpperCase()}</span><span className="hidden sm:inline">{other === "el" ? "Ελληνικά" : "English"}</span></Link>
+        <button type="button" onClick={toggle} aria-label={t("themeToggle")} className="pill-btn !min-h-11 !w-11 sm:!min-h-9 sm:!w-9 justify-center !p-0">{light ? <Moon className="size-4" aria-hidden="true" /> : <Sun className="size-4 text-warn" aria-hidden="true" />}</button>
+        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="desk-menu" aria-label={t("menuToggle")} className="pill-btn !min-h-11 !w-11 sm:!min-h-9 sm:!w-9 justify-center !p-0">{open ? <X className="size-4" aria-hidden="true" /> : <Menu className="size-4" aria-hidden="true" />}</button>
       </div>
     </div>
     <nav id="desk-menu" aria-label={t("navLabel")} hidden={!open} className="border-t px-4 py-4 sm:px-6 lg:px-8"><div className="mx-auto grid max-w-7xl gap-4 sm:grid-cols-3">{links(PAGES)}</div></nav>
